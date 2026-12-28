@@ -20,7 +20,7 @@ The data file is not included in this repository because of its size. To run the
 
 1. **Data checks:** no missing values; 1,081 duplicate rows removed (283,726 rows remain, 473 of them fraud).
 2. **Split:** stratified 75/25 train/test split, so both sets keep the same fraud rate.
-3. **Scaling:** `StandardScaler`, fitted on the training data only.
+3. **Scaling:** `StandardScaler`, fitted on the training data only and then applied to the test data.
 4. **Imbalance handling:** random undersampling of the legitimate class, applied to the **training set only**. The test set keeps the real-world class balance.
 5. **Models:**
    - Model 1: logistic regression with 1:1 undersampling
@@ -32,19 +32,20 @@ Evaluated on the same untouched test set (70,932 transactions, 118 of them fraud
 
 | Model | Precision | Recall | F1 | ROC-AUC |
 |---|---|---|---|---|
-| Logistic regression, 1:1 undersampling | 0.033 | 0.907 | 0.064 | 0.974 |
-| Random forest, 1:10 undersampling | 0.583 | 0.805 | 0.676 | 0.978 |
+| Logistic regression, 1:1 undersampling | 0.034 | 0.907 | 0.065 | 0.974 |
+| Random forest, 1:10 undersampling | 0.579 | 0.805 | 0.674 | 0.974 |
 
 **Takeaways**
 
-- The logistic regression catches about 91% of fraud but flags roughly 3,100 legitimate transactions as fraud, so its precision is only about 3%.
-- The random forest cuts those false alarms to 68 while still catching about 80% of fraud, raising F1 from 0.06 to 0.68.
+- Both models reach a ROC-AUC of about 0.974, so they rank transactions equally well. The random forest's advantage is far fewer false alarms at the default threshold.
+- The logistic regression catches about 91% of fraud (107 of 118) but flags roughly 3,060 legitimate transactions as fraud, so its precision is only about 3%.
+- The random forest cuts those false alarms to 69 while still catching about 80% of fraud (95 of 118), raising F1 from 0.07 to 0.67.
 - Accuracy is not used for comparison, since the null accuracy is about 99.8%.
 
 ## Limitations and next steps
 
 - The model and the sampling ratio changed between the two experiments, so the improvement can't be attributed to just one of them.
-- Default hyperparameters and the default 0.5 decision threshold were used.
+- Default hyperparameters and the default 0.5 decision threshold were used. Since both models have the same AUC, tuning the logistic regression's threshold could close much of the gap.
 - Results come from a single train/test split.
 - Next steps: try other model/ratio combinations, tune the threshold with a precision-recall curve, and test cross-validation, `class_weight`, and SMOTE.
 
